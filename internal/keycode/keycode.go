@@ -32,7 +32,14 @@ func init() {
 	}
 	preferred[0x0000] = "KC_NO"
 	preferred[0x0001] = "_______"
+	// Modifier-only keys from quantum_keycodes.h, not in keycodes.h.
+	for code, n := range modOnly {
+		byName[n], preferred[code] = code, n
+	}
 }
+
+// modOnly holds the modifier-only keycodes, e.g. KC_HYPR = HYPR(KC_NO).
+var modOnly = map[uint16]string{0x0F00: "KC_HYPR", 0x0700: "KC_MEH"}
 
 func firstOf(code uint16) string {
 	for _, n := range codeNames {
@@ -302,6 +309,9 @@ func Decode(code uint16, ctx Context) string {
 		}
 	case code >= qkMods && code <= qkModsMax:
 		m, kc := code>>8&0x1F, code&0xFF
+		if n, ok := modOnly[code]; ok {
+			return n
+		}
 		if n, ok := decodeMod[m]; ok {
 			return n + "(" + Decode(kc, ctx) + ")"
 		}

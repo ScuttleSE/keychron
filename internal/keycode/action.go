@@ -213,6 +213,9 @@ func (a Action) Describe(ctx Context) string {
 	case KindKey:
 		return KeyDescription(a.Key)
 	case KindShortcut:
+		if a.Key == 0 {
+			return modsHuman(a.Mods)
+		}
 		return modsHuman(a.Mods) + "+" + KeyDescription(a.Key)
 	case KindModTap:
 		return "Tap: " + KeyDescription(a.Key) + " · Hold: " + modsHuman(a.Mods)
