@@ -37,6 +37,10 @@ func FromString(s string, ctx Context) (string, error) {
 	if c, ok := LookupKey(s); ok {
 		return Decode(c, ctx), nil
 	}
+	// Modifiers only: hyper, ctrl+shift.
+	if m, err := ParseMods(s); err == nil {
+		return Decode(m<<8, ctx), nil
+	}
 	// Shortcut: split at the last "+" that has text after it ("vol+" was
 	// handled above, "ctrl+vol+" splits into ctrl and vol+).
 	if i := strings.Index(s, "+"); i > 0 && i < len(s)-1 {
@@ -180,8 +184,11 @@ func Readable(expr string, ctx Context) (string, map[string]string) {
 			return f, nil
 		}
 	case KindShortcut:
+		if a.Key == 0 {
+			return readableMods(a.Mods), nil
+		}
 		if f := FriendlyName(a.Key); f != "" {
-			return strings.Join(ModNames(a.Mods), "+") + "+" + f, nil
+			return readableMods(a.Mods) + "+" + f, nil
 		}
 	case KindModTap:
 		if f := FriendlyName(a.Key); f != "" {
@@ -212,3 +219,15 @@ func Readable(expr string, ctx Context) (string, map[string]string) {
 
 // MapOrder is the order in which map fields are written.
 var MapOrder = []string{"tap", "hold", "layer", "mode", "mods", "oneshot", "macro", "tapdance"}
+
+// readableMods joins modifier names with "+", writing the combinations
+// Ctrl+Shift+Alt+Gui and Ctrl+Shift+Alt as hyper and meh.
+func readableMods(mods uint16) string {
+	switch mods {
+	case 0x0F:
+		return "hyper"
+	case 0x07:
+		return "meh"
+	}
+	return strings.Join(ModNames(mods), "+")
+}

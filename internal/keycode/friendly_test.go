@@ -9,7 +9,8 @@ func TestFromString(t *testing.T) {
 		"esc": "KC_ESC", "ESC": "KC_ESC", "a": "KC_A", "1": "KC_1", "f12": "KC_F12", "vol+": "KC_VOLU",
 		"none": "KC_NO", "_______": "_______", "ctrl+shift+t": "LCTL(LSFT(KC_T))", "ctrl+c": "LCTL(KC_C)",
 		"gui+space": "LGUI(KC_SPC)", "altgr+2": "RALT(KC_2)", "KC_GRV": "KC_GRV", "LT(fn, KC_A)": "LT(fn, KC_A)",
-		"rgb_toggle": "RM_TOGG", "hyper+a": "HYPR(KC_A)",
+		"rgb_toggle": "RM_TOGG", "hyper+a": "HYPR(KC_A)", "hyper": "KC_HYPR", "meh": "KC_MEH",
+		"ctrl+shift": "LCTL(LSFT(KC_NO))",
 	}
 	for in, want := range cases {
 		got, err := FromString(in, fctx)
@@ -20,6 +21,21 @@ func TestFromString(t *testing.T) {
 	for _, bad := range []string{"banana", "ctrl+banana", "ctrl+rgb_toggle"} {
 		if _, err := FromString(bad, fctx); err == nil {
 			t.Errorf("FromString(%q): want error", bad)
+		}
+	}
+}
+
+func TestReadableModsOnly(t *testing.T) {
+	cases := map[string]string{
+		"KC_HYPR": "hyper", "KC_MEH": "meh", "HYPR(KC_A)": "hyper+a", "LCTL(LSFT(KC_NO))": "ctrl+shift",
+	}
+	for expr, want := range cases {
+		got, _ := Readable(expr, fctx)
+		if got != want {
+			t.Errorf("Readable(%q) = %q, want %q", expr, got, want)
+		}
+		if back, err := FromString(got, fctx); err != nil || back != expr {
+			t.Errorf("FromString(%q) = %q, %v; want %q", got, back, err, expr)
 		}
 	}
 }

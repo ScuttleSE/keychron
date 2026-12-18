@@ -309,6 +309,7 @@ layers:
 
 - Modifiers: `ctrl`, `shift`, `alt` (`opt`), `gui` (`cmd`, `win`, `super`), the right-hand
   versions `rctrl`, `rshift`, `ralt` (`altgr`) and `rgui`, and the combinations `hyper` and `meh`.
+- Modifiers alone make a modifier-only key: `hyper` (Ctrl+Shift+Alt+Gui, `KC_HYPR`), `meh`, `ctrl+shift`.
 - Symbol keys have names: `grave`, `minus`, `equal`, `lbracket`, `rbracket`, `semicolon`, `quote`,
   `comma`, `dot`, `slash`, and on ISO boards `iso_hash` and `iso_backslash`.
 - Any QMK keycode also works, for example `KC_NUHS` or `LCTL_T(KC_ESC)`.
