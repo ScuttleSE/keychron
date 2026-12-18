@@ -5,6 +5,34 @@ A tool to manage QMK configurations for a Keychron Q3 (ISO, with knob).
 `keyboard.yaml` is the source of truth. The tool validates it, renders it, edits it in a TUI
 and builds firmware from it.
 
+## Requirements
+
+Linux only. What you need depends on what you use:
+
+| To... | You need |
+|---|---|
+| Build and run the tool | Go 1.27.4 or newer, a C compiler (cgo), and development files for FreeType, fontconfig, Wayland, xkbcommon and EGL/Vulkan. Arch: `go gcc freetype2 fontconfig wayland libxkbcommon mesa vulkan-headers`. These are needed even if you only use `-terminal`. |
+| Read and write the keyboard over USB (`info`, `pull`, `push`, `diff -board`) | A Keychron Q3 ISO with knob running VIA-enabled firmware (stock Keychron firmware is fine), and the udev rule below. |
+| Build and flash firmware (`build`, `flash`) | `git`, `qmk`, an ARM toolchain (`arm-none-eabi-gcc` or `gcc-arm-none-eabi-bin`), `dfu-util`, and about 1.5 GB free in `~/.cache`. |
+| Compare with earlier versions of your config (`diff`, `diff REV`) | `git`, with your config in a git repository (see [Where the config lives](#where-the-config-lives)). |
+
+The editor needs a terminal or window at least 110 columns wide.
+
+### udev rule
+
+Without it, only root can open the keyboard's raw HID interface. Save this as
+`/etc/udev/rules.d/50-keychron.rules`:
+
+```
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
+```
+
+Then reload the rules and replug the keyboard:
+
+```sh
+sudo udevadm control --reload && sudo udevadm trigger
+```
+
 ## Install
 
 ```sh
@@ -18,7 +46,7 @@ go build -o keychron ./cmd/keychron   # builds ./keychron in the repo
 go install ./cmd/keychron             # or install into ~/go/bin
 ```
 
-Building needs cgo and the libraries listed under [TUI](#tui).
+See [Requirements](#requirements) first.
 
 ## Where the config lives
 
@@ -286,8 +314,7 @@ The Mac/Win switch on the back selects the default layer: layer 0 (Mac) or layer
   The old custom firmware (`3434:0122`) had no VIA.
 - The keycode table (`internal/keycode/codes_gen.go`) is generated from QMK's `quantum/keycodes.h`
   at the pinned commit. Regenerate it with `go generate ./internal/keycode` after changing the pin.
-- Raw HID access needs a udev rule:
-  `KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"`
+- Raw HID access needs a [udev rule](#udev-rule).
 - The layout data comes from upstream QMK. See `internal/layout/q3_iso_encoder.json` for the commit.
 
 ## License
