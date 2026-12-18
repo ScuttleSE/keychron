@@ -36,6 +36,7 @@ func TestEncodeKnown(t *testing.T) {
 		"MT(MOD_LCTL | MOD_LSFT, KC_A)": 0x2304, "LSFT(KC_1)": 0x021E,
 		"LCTL(LSFT(KC_T))": 0x0317, "OSM(MOD_LSFT)": 0x52A2, "TD(2)": 0x5702,
 		"LM(fn, MOD_LALT)": 0x5024, "RM_TOGG": 0x7842, "QK_BOOT": 0x7C00,
+		"KC_HYPR": 0x0F00, "HYPR(KC_NO)": 0x0F00, "KC_MEH": 0x0700,
 	}
 	for expr, want := range cases {
 		got, err := Encode(expr, ctx)
@@ -66,6 +67,12 @@ func TestDecodeRoundTrip(t *testing.T) {
 		if back, _ := Encode(Decode(code, ctx), ctx); back != code {
 			t.Errorf("%s -> 0x%04X -> %s -> 0x%04X", expr, code, Decode(code, ctx), back)
 		}
+	}
+	if d := Decode(0x0F00, ctx); d != "KC_HYPR" {
+		t.Errorf("Decode(0x0F00) = %s, want KC_HYPR", d)
+	}
+	if d, _ := AnalyzeExpr("KC_HYPR", ctx); d.Describe(ctx) != "Hyper (Ctrl+Shift+Alt+Gui)" {
+		t.Errorf("Describe(KC_HYPR) = %q", d.Describe(ctx))
 	}
 	if d := Decode(0x0029, ctx); d != "KC_ESC" {
 		t.Errorf("Decode(0x0029) = %s, want KC_ESC", d)

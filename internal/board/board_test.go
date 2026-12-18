@@ -1,6 +1,7 @@
 package board
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/ScuttleSE/keychron/internal/config"
@@ -32,5 +33,12 @@ func TestPlan(t *testing.T) {
 	want.Layers = want.Layers[:3]
 	if _, err := Plan(lay, cur, want); err == nil {
 		t.Error("want layer count error")
+	}
+}
+
+func TestResultNoKnob(t *testing.T) {
+	s := Result{Keys: 1, NoKnob: true, Protocol: 9}.String()
+	if !strings.Contains(s, "wrote 1 keycode(s)") || !strings.Contains(s, "protocol 9") {
+		t.Fatalf("got %q", s)
 	}
 }

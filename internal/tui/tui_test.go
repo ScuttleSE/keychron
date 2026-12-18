@@ -154,6 +154,15 @@ func TestEditSaveUndo(t *testing.T) {
 	if got := m.current(targetKey); got != "LCTL(LSFT(KC_T))" {
 		t.Fatalf("shortcut: %s", got)
 	}
+	// Shortcut with no key: Hyper (ctrl and shift are on from current).
+	choose(m, "shortcut")
+	typeText(m, "ag")
+	enter(m)
+	typeText(m, "no key")
+	enter(m)
+	if got := m.current(targetKey); got != "KC_HYPR" {
+		t.Fatalf("hyper: %s", got)
+	}
 	// Layer toggle.
 	choose(m, "layer key")
 	typeText(m, "win_fn")
@@ -208,7 +217,7 @@ func TestEditSaveUndo(t *testing.T) {
 	if m.cfg.Layers[0].Encoder[0].CW != "KC_VOLU" || !m.dirty {
 		t.Fatal("undo of knob failed")
 	}
-	press(m, "u", "u", "u", "u")
+	press(m, "u", "u", "u", "u", "u")
 	if m.current(targetKey) != "KC_CAPS" {
 		t.Fatalf("after undo: %s", m.current(targetKey))
 	}

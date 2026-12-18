@@ -135,6 +135,17 @@ func (d *Device) ProtocolVersion() (uint16, error) {
 	return uint16(r[1])<<8 | uint16(r[2]), nil
 }
 
+// encoderProtocol is the first VIA protocol version with the encoder
+// commands (0x14, 0x15).
+const encoderProtocol = 12
+
+// HasEncoders reports whether the firmware can read and write encoder
+// (knob) keycodes, and returns the VIA protocol version.
+func (d *Device) HasEncoders() (bool, uint16, error) {
+	v, err := d.ProtocolVersion()
+	return v >= encoderProtocol, v, err
+}
+
 // LayerCount returns the number of dynamic keymap layers.
 func (d *Device) LayerCount() (int, error) {
 	r, err := d.call(cmdGetLayerCount)

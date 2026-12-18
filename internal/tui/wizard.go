@@ -93,6 +93,9 @@ var kindItems = []item{
 	{title: "QMK expression", detail: "advanced: type any QMK keycode", value: "advanced"},
 }
 
+// noKeyItem lets a shortcut hold only its modifiers, e.g. KC_HYPR.
+var noKeyItem = item{title: "No key", detail: "modifiers only, e.g. a Hyper key", value: "KC_NO"}
+
 var kindOf = map[keycode.Kind]string{
 	keycode.KindNone: "none", keycode.KindTransparent: "transparent", keycode.KindKey: "key",
 	keycode.KindShortcut: "shortcut", keycode.KindModTap: "modtap", keycode.KindLayerTap: "layertap",
@@ -121,8 +124,8 @@ func (m *Model) newWizard(t target) *wizard {
 	w := &wizard{}
 	keyName := func(code uint16) string { return keycode.Decode(code, ctx) }
 
-	keyList := func(title string, basic bool, current uint16, done func(uint16)) step {
-		l := newList(where+" · "+title, keyItems(basic), keyName(current))
+	keyList := func(title string, items []item, current uint16, done func(uint16)) step {
+		l := newList(where+" · "+title, items, keyName(current))
 		l.capture = captureKey
 		return &listStep{list: l, onDone: func(v string) {
 			code, _ := keycode.Encode(v, ctx)
@@ -162,21 +165,21 @@ func (m *Model) newWizard(t target) *wizard {
 	w.push(&listStep{list: kinds, onDone: func(kind string) {
 		switch kind {
 		case "key":
-			w.push(keyList("key", false, a.Key, func(k uint16) { finish(keycode.Action{Kind: keycode.KindKey, Key: k}) }))
+			w.push(keyList("key", keyItems(false), a.Key, func(k uint16) { finish(keycode.Action{Kind: keycode.KindKey, Key: k}) }))
 		case "shortcut":
 			w.push(modsStepFor("shortcut: modifiers", func(mods uint16) {
-				w.push(keyList("shortcut: key", true, a.Key, func(k uint16) {
+				w.push(keyList("shortcut: key", append([]item{noKeyItem}, keyItems(true)...), a.Key, func(k uint16) {
 					finish(keycode.Action{Kind: keycode.KindShortcut, Mods: mods, Key: k})
 				}))
 			}))
 		case "modtap":
-			w.push(keyList("tap: key", true, a.Key, func(k uint16) {
+			w.push(keyList("tap: key", keyItems(true), a.Key, func(k uint16) {
 				w.push(modsStepFor("hold: modifiers", func(mods uint16) {
 					finish(keycode.Action{Kind: keycode.KindModTap, Mods: mods, Key: k})
 				}))
 			}))
 		case "layertap":
-			w.push(keyList("tap: key", true, a.Key, func(k uint16) {
+			w.push(keyList("tap: key", keyItems(true), a.Key, func(k uint16) {
 				w.push(layerList("hold: layer", 16, func(l int) {
 					finish(keycode.Action{Kind: keycode.KindLayerTap, Key: k, Layer: l})
 				}))
