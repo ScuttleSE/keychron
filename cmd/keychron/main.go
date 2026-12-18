@@ -132,7 +132,7 @@ func runShow(args []string) error {
 		fmt.Printf("== %s\n", ly.Name)
 		for _, row := range ly.Keys {
 			for _, kc := range row {
-				fmt.Printf("%-9s", kc)
+				fmt.Printf("%-8s ", kc)
 			}
 			fmt.Println()
 		}
