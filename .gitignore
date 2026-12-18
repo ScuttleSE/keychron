@@ -1,0 +1,5 @@
+/keychron
+/dist/
+# personal keyboard config: never commit
+keyboard.yaml
+*.local.yaml
