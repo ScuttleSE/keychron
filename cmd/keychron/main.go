@@ -290,6 +290,9 @@ func readBoard(ref *config.Config) (*config.Config, error) {
 		return nil, err
 	}
 	defer d.Close()
+	if knob, v, err := d.HasEncoders(); err == nil && !knob && lay.Encoders > 0 {
+		fmt.Fprintln(os.Stderr, "warning:", board.KnobWarning(v)+"; knob keycodes are taken from the file")
+	}
 	return board.Read(d, lay, ref)
 }
 

@@ -12,7 +12,7 @@ Linux only. What you need depends on what you use:
 | To... | You need |
 |---|---|
 | Build and run the tool | Go 1.27.4 or newer, a C compiler (cgo), and development files for FreeType, fontconfig, Wayland, xkbcommon and EGL/Vulkan. Arch: `go gcc freetype2 fontconfig wayland libxkbcommon mesa vulkan-headers`. These are needed even if you only use `-terminal`. Without `vulkan-headers`, build with `-tags novulkan` (the window then uses OpenGL). |
-| Read and write the keyboard over USB (`info`, `pull`, `push`, `diff -board`) | A Keychron Q3 ISO with knob running VIA-enabled firmware (stock Keychron firmware is fine), and the udev rule below. |
+| Read and write the keyboard over USB (`info`, `pull`, `push`, `diff -board`) | A Keychron Q3 ISO with knob running VIA-enabled firmware, and the udev rule below. Stock Keychron firmware works; knob mappings need VIA protocol 12 or newer (see [Keyboard and history](#keyboard-and-history)). |
 | Build and flash firmware (`build`, `flash`) | `git`, `qmk`, an ARM toolchain (`arm-none-eabi-gcc` or `gcc-arm-none-eabi-bin`), `dfu-util`, and about 1.5 GB free in `~/.cache`. |
 | Compare with earlier versions of your config (`diff`, `diff REV`) | `git`, with your config in a git repository (see [Where the config lives](#where-the-config-lives)). |
 
@@ -88,6 +88,13 @@ cd ~/.config/keychron && git init && git add keyboard.yaml && git commit -m "My 
 reads them back to check. The changes are stored on the keyboard and survive unplugging.
 Flashing new firmware resets the keyboard to the keymap built into the firmware, which is also
 `keyboard.yaml`. Changing the number of layers needs a flash.
+
+Knob mappings can only be read and written over USB on firmware with VIA protocol 12 or newer
+(`keychron info` shows the version). Keychron's Q3 firmware V1.0.0 has protocol 9; V1.1.0, from
+the [Keychron Launcher](https://launcher.keychron.com), has 12. On older firmware `push`, `pull`
+and `diff -board` skip the knob and say so: `pull` keeps the knob mappings from the file, and
+`diff -board` does not compare them. Update the firmware, or use `keychron flash`, to change
+the knob.
 
 The diff describes keys in words. Use `-qmk` to show QMK keycodes instead.
 It compares keycodes by value, so aliases such as `KC_LOPT` and `KC_LALT` count as equal.

@@ -14,11 +14,16 @@ import (
 )
 
 // Read reads the keymap, encoders and macros from d into a config for the
-// keyboard described by lay. Layer and macro names and the host layout are
+// keyboard described by lay. Firmware before VIA protocol 12 cannot read
+// encoders; their keycodes are then taken from ref. Layer and macro names and the host layout are
 // taken from ref (which may be nil); layers are named layer0, layer1, ...
 // when the layer count differs, and unnamed macros macro0, macro1, ...
 func Read(d *via.Device, lay *layout.Layout, ref *config.Config) (*config.Config, error) {
 	n, err := d.LayerCount()
+	if err != nil {
+		return nil, err
+	}
+	knob, _, err := d.HasEncoders()
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +90,7 @@ func Read(d *via.Device, lay *layout.Layout, ref *config.Config) (*config.Config
 			}
 			ly.Keys = append(ly.Keys, keys)
 		}
-		for e := 0; e < lay.Encoders; e++ {
+		for e := 0; e < lay.Encoders && knob; e++ {
 			ccw, err := d.Encoder(l, e, false)
 			if err != nil {
 				return nil, err
@@ -98,6 +103,9 @@ func Read(d *via.Device, lay *layout.Layout, ref *config.Config) (*config.Config
 		}
 		if ref != nil && len(ref.Layers) == n {
 			ly.RGB = ref.Layers[l].RGB // lighting lives in the firmware
+			if !knob {
+				ly.Encoder = append([]config.Encoder(nil), ref.Layers[l].Encoder...)
+			}
 		}
 		c.Layers = append(c.Layers, ly)
 	}
@@ -179,24 +187,42 @@ func Apply(d *via.Device, writes []Write) error {
 
 // Result reports what Push changed.
 type Result struct {
-	Keys   int  // keycodes written
-	Macros bool // macro buffer rewritten
+	Keys     int    // keycodes written
+	Macros   bool   // macro buffer rewritten
+	NoKnob   bool   // the firmware cannot write the knob; it was skipped
+	Protocol uint16 // VIA protocol version
 }
 
 func (r Result) String() string {
+	var s string
 	switch {
 	case r.Keys == 0 && !r.Macros:
-		return "the keyboard already matches"
+		s = "the keyboard already matches"
 	case r.Macros:
-		return fmt.Sprintf("wrote %d keycode(s) and the macros (verified)", r.Keys)
+		s = fmt.Sprintf("wrote %d keycode(s) and the macros (verified)", r.Keys)
+	default:
+		s = fmt.Sprintf("wrote %d keycode(s) (verified)", r.Keys)
 	}
-	return fmt.Sprintf("wrote %d keycode(s) (verified)", r.Keys)
+	if r.NoKnob {
+		s += "; " + KnobWarning(r.Protocol)
+	}
+	return s
+}
+
+// KnobWarning explains why the knob was not read or written.
+func KnobWarning(protocol uint16) string {
+	return fmt.Sprintf("knob skipped: the firmware speaks VIA protocol %d, knob changes need 12 or newer (update the firmware or flash)", protocol)
 }
 
 // Push makes the keyboard match want, including macros, and verifies the
 // result.
 func Push(d *via.Device, lay *layout.Layout, want *config.Config) (Result, error) {
 	var res Result
+	knob, v, err := d.HasEncoders()
+	if err != nil {
+		return res, err
+	}
+	res.NoKnob, res.Protocol = !knob && lay.Encoders > 0, v
 	cur, err := Read(d, lay, want)
 	if err != nil {
 		return res, err
