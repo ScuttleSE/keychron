@@ -11,7 +11,7 @@ Linux only. What you need depends on what you use:
 
 | To... | You need |
 |---|---|
-| Build and run the tool | Go 1.27.4 or newer, a C compiler (cgo), and development files for FreeType, fontconfig, Wayland, xkbcommon and EGL/Vulkan. Arch: `go gcc freetype2 fontconfig wayland libxkbcommon mesa vulkan-headers`. These are needed even if you only use `-terminal`. |
+| Build and run the tool | Go 1.27.4 or newer, a C compiler (cgo), and development files for FreeType, fontconfig, Wayland, xkbcommon and EGL/Vulkan. Arch: `go gcc freetype2 fontconfig wayland libxkbcommon mesa vulkan-headers`. These are needed even if you only use `-terminal`. Without `vulkan-headers`, build with `-tags novulkan` (the window then uses OpenGL). |
 | Read and write the keyboard over USB (`info`, `pull`, `push`, `diff -board`) | A Keychron Q3 ISO with knob running VIA-enabled firmware (stock Keychron firmware is fine), and the udev rule below. |
 | Build and flash firmware (`build`, `flash`) | `git`, `qmk`, an ARM toolchain (`arm-none-eabi-gcc` or `gcc-arm-none-eabi-bin`), `dfu-util`, and about 1.5 GB free in `~/.cache`. |
 | Compare with earlier versions of your config (`diff`, `diff REV`) | `git`, with your config in a git repository (see [Where the config lives](#where-the-config-lives)). |
@@ -115,7 +115,8 @@ The mouse works in both:
 
 Building the window needs the FreeType, fontconfig, Wayland, xkbcommon and EGL/Vulkan
 development files (Arch: `freetype2 fontconfig wayland libxkbcommon mesa vulkan-headers`).
-Add `-tags nox11` to `go build` if the X11 headers are missing.
+Add `-tags nox11` to `go build` if the X11 headers are missing, and `-tags novulkan` if the
+Vulkan headers are (the window then uses OpenGL). Combine them as `-tags nox11,novulkan`.
 
 The TUI draws the keyboard to scale. The knob has round corners.
 
